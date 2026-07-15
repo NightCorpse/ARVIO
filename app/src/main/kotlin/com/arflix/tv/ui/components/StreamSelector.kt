@@ -1345,6 +1345,8 @@ private object StreamRegexes {
 private fun keepsOwnStreamOrder(stream: StreamSource): Boolean =
     stream.addonName.contains("aiostream", ignoreCase = true) ||
         stream.addonId.contains("aiostream", ignoreCase = true) ||
+        stream.addonName.contains("torrentio", ignoreCase = true) ||
+        stream.addonId.contains("torrentio", ignoreCase = true) ||
         // YouTube videos come in YouTube's relevance order and have no resolution or size, so
         // re-sorting them would sort by title alone (A-Z) and bury the best match.
         stream.addonId == YouTubeCollection.ADDON_ID

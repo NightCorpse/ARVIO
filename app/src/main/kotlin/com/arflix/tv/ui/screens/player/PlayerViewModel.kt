@@ -3332,6 +3332,8 @@ class PlayerViewModel @Inject constructor(
     private fun keepsOwnStreamOrder(stream: StreamSource): Boolean =
         stream.addonName.contains("aiostream", ignoreCase = true) ||
             stream.addonId.contains("aiostream", ignoreCase = true) ||
+            stream.addonName.contains("torrentio", ignoreCase = true) ||
+            stream.addonId.contains("torrentio", ignoreCase = true) ||
             // YouTube's relevance order (see StreamSelector.keepsOwnStreamOrder).
             stream.addonId == YouTubeCollection.ADDON_ID
 
