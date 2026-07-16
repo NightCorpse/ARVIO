@@ -155,7 +155,7 @@
     <string name="skip_profile">דילוג על בחירת פרופיל</string>
     <string name="oled_black_background">רקע שחור ל-OLED</string>
     <string name="clock_format">פורמט שעון</string>
-    <string name="show_budget">הצגת תקציב במסך הבית</string>
+    <string name="show_budget">הצג תקציב / הכנסות</string>
     <string name="show_loading_stats">הצגת נתוני טעינה</string>
     <string name="volume_boost">הגברת עוצמת קול</string>
     <string name="dns_provider">ספק DNS</string>
@@ -215,7 +215,8 @@
     <string name="skip_profile_desc">טעינה אוטומטית של הפרופיל האחרון שבו השתמשת לאחר הפעלה מחדש</string>
     <string name="oled_black_background_desc">שימוש ברקעים שחורים לחלוטין עבור מסכי OLED</string>
     <string name="clock_format_desc">בחירה בין פורמט 12 שעות ל-24 שעות</string>
-    <string name="show_budget_desc">הצגת תקציב הסרט באזור הראשי של מסך הבית</string>
+    <string name="show_budget_desc">הצג את הנתונים הפיננסיים של הסרט בבאנר הראשי</string>
+    <string name="revenue">הכנסות</string>
     <string name="show_episode_ratings">הצגת דירוגי פרקים</string>
     <string name="show_episode_ratings_desc">הצגת דירוגי פרקים כשורה חזותית מתחת לרשימת הפרקים</string>
     <string name="spoiler_blur">טשטוש ספוילרים</string>
