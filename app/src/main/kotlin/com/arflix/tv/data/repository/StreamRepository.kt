@@ -1792,6 +1792,15 @@ class StreamRepository @Inject constructor(
                 null
             }
             if (meta != null) {
+                // Library addons (debrid) list files with relative links that must resolve against
+                // the addon; they also change often, so each open fetches them fresh.
+                if (mediaType == "other") {
+                    return@withContext meta.copy(videos = meta.videos?.map { video ->
+                        video.copy(streams = video.streams?.map { stream ->
+                            stream.copy(url = resolveAddonLibraryUrl(stream.url, baseUrl))
+                        })
+                    })
+                }
                 if (addonMetaCache.size >= 256) addonMetaCache.clear()
                 addonMetaCache[cacheKey] = CachedAddonMeta(meta, System.currentTimeMillis())
                 return@withContext meta
