@@ -225,8 +225,36 @@ class WatchlistViewModel @Inject constructor(
     private val simklSyncService: SimklSyncService,
     private val profileManager: ProfileManager,
     private val personalListsRepository: PersonalListsRepository,
-    private val kidsContentFilter: KidsContentFilter
+    private val kidsContentFilter: KidsContentFilter,
+    private val streamRepository: com.arflix.tv.data.repository.StreamRepository
 ) : ViewModel() {
+    private val _filesState = MutableStateFlow(AddonLibraryFilesState())
+    val filesState = _filesState.asStateFlow()
+    private var filesJob: Job? = null
+
+    fun openLibraryFiles(item: MediaItem) {
+        val addonId = item.addonLibraryAddonId ?: return
+        val itemId = item.addonLibraryItemId ?: return
+        filesJob?.cancel()
+        _filesState.value = AddonLibraryFilesState(item = item, isLoading = true)
+        filesJob = viewModelScope.launch {
+            try {
+                val meta = streamRepository.getAddonMeta(addonId, "other", itemId)
+                    ?: error("Library item unavailable")
+                _filesState.value = AddonLibraryFilesState(item = item,
+                    files = meta.videos.orEmpty().filter { !it.id.isNullOrBlank() }.distinctBy { it.id })
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _filesState.value = AddonLibraryFilesState(item = item, error = "Could not load files")
+            }
+        }
+    }
+
+    fun closeLibraryFiles() {
+        filesJob?.cancel()
+        _filesState.value = AddonLibraryFilesState()
+    }
+
     val kidsFilterState: StateFlow<KidsContentFilter.State> = kidsContentFilter.state
 
     /** The watchlist as a kids profile may see it; others get [state] unchanged. */

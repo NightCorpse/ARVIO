@@ -226,7 +226,9 @@ data class StremioMetaVideo(
     val released: String? = null,
     val thumbnail: String? = null,
     val overview: String? = null,
-    val description: String? = null
+    val description: String? = null,
+    // Library addons (debrid) embed each file's playable links here.
+    val streams: List<StremioStream>? = null
 )
 
 data class StremioMetaResponse(

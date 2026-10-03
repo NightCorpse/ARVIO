@@ -143,6 +143,9 @@ fun WatchlistScreen(
     val state = remember(rawState, kidsFilterState) { viewModel.applyKidsFilter(rawState, kidsFilterState) }
     val servers = remember(rawServers, kidsFilterState) { viewModel.applyKidsFilter(rawServers, kidsFilterState) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val filesState by viewModel.filesState.collectAsStateWithLifecycle()
+    AddonLibraryFilesDialog(filesState, onDismiss = viewModel::closeLibraryFiles,
+        onSelect = { android.widget.Toast.makeText(context, "Playback is coming in the next build", android.widget.Toast.LENGTH_SHORT).show() })
     val logos by viewModel.logoUrls.collectAsStateWithLifecycle()
     val touch = LocalDeviceType.current.isTouchDevice()
     val haptic = LocalHapticFeedback.current
@@ -711,7 +714,7 @@ fun WatchlistScreen(
                                 onFocused = { focusedPreviewKey = libraryPreviewKey(item); viewModel.saveFocusState(0, index); revealCard(index, columns) },
                                 onClick = {
                                     if (item.addonLibraryItemId == null) onNavigateToDetails(item.mediaType, item.id)
-                                    else android.widget.Toast.makeText(context, "File selection is coming in the next build", android.widget.Toast.LENGTH_SHORT).show()
+                                    else viewModel.openLibraryFiles(item)
                                 },
                                 onLongClick = if(state.selectedSourceId == WatchlistSourceItem.MyWatchlist.id && !serverMode) ({
                                     if (touch) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
