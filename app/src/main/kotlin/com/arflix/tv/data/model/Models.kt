@@ -81,6 +81,9 @@ data class MediaItem(
     val addonNativeAddonId: String? = null,
     // The addon's own type for that id ("Podcasts", "tv"); its /meta and /stream route by it.
     val addonNativeType: String? = null,
+    // Addon library identity (debrid libraries) is independent of TMDB and episode coordinates.
+    val addonLibraryItemId: String? = null,
+    val addonLibraryAddonId: String? = null,
 ) : Serializable {
     val isAddonNative: Boolean get() = !addonNativeId.isNullOrBlank()
 
