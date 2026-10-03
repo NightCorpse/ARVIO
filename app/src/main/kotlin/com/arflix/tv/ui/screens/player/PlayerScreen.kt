@@ -342,6 +342,7 @@ fun PlayerScreen(
     startPositionMs: Long? = null,
     isLiveStream: Boolean = false,
     iptvSourceId: String? = null,
+    isAddonLibrary: Boolean = false,
     viewModel: PlayerViewModel = hiltViewModel(),
     onBack: () -> Unit = {},
     onPlayNext: (EpisodeIdentity, String?, String?, String?) -> Unit = { _, _, _, _ -> },
@@ -351,7 +352,8 @@ fun PlayerScreen(
         args = PlayerScreenArgs(
             mediaType, mediaId, seasonNumber, episodeNumber, tmdbSeasonNumber, tmdbEpisodeNumber,
             kitsuId, kitsuEpisodeNumber, imdbId, streamUrl, preferredAddonId, preferredSourceName,
-            preferredBingeGroup, startPositionMs, isLiveStream, iptvSourceId, onBack, onPlayNext, onOpenAddonSettings
+            preferredBingeGroup, startPositionMs, isLiveStream, iptvSourceId, onBack, onPlayNext, onOpenAddonSettings,
+            isAddonLibrary = isAddonLibrary
         ),
         viewModel = viewModel
     )
@@ -388,6 +390,7 @@ private data class PlayerScreenArgs(
     val onBack: () -> Unit,
     val onPlayNext: (EpisodeIdentity, String?, String?, String?) -> Unit,
     val onOpenAddonSettings: (() -> Unit)? = null,
+    val isAddonLibrary: Boolean = false,
 )
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -1071,7 +1074,8 @@ private fun PlayerScreenContent(args: PlayerScreenArgs, viewModel: PlayerViewMod
             preferredBingeGroup = args.preferredBingeGroup,
             startPositionMs = args.startPositionMs,
             isLiveStreamPlayback = args.isLiveStream,
-            providedIptvSourceId = args.iptvSourceId
+            providedIptvSourceId = args.iptvSourceId,
+            isAddonLibraryPlayback = args.isAddonLibrary
         )
     }
 

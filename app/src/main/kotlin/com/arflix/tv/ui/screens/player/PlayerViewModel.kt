@@ -405,6 +405,7 @@ class PlayerViewModel @Inject constructor(
     private var currentAddonOrderedIds: List<String> = emptyList()
     private var currentInstalledAddons: List<Addon> = emptyList()
     private var currentIsLiveStreamPlayback: Boolean = false
+    private var currentIsAddonLibraryPlayback: Boolean = false
     private var autoPlayMinimumQuality: Int = 0
     private var autoPlayLimits = com.arflix.tv.data.model.AutoplayLimits()
     private var lastScrobbleTime: Long = 0
@@ -1035,6 +1036,7 @@ class PlayerViewModel @Inject constructor(
         preferredBingeGroup: String?,
         startPositionMs: Long?,
         isLiveStreamPlayback: Boolean = false,
+        isAddonLibraryPlayback: Boolean = false,
         forceRefresh: Boolean = false,
         airDate: String? = null,
         providedIptvSourceId: String? = null
@@ -1064,6 +1066,7 @@ class PlayerViewModel @Inject constructor(
         // An addon's live channel opens like a movie but plays live: no progress, scrobbles or
         // Continue Watching entry.
         currentIsLiveStreamPlayback = isLiveStreamPlayback || mediaRepository.isAddonNativeLiveChannel(mediaId)
+        currentIsAddonLibraryPlayback = isAddonLibraryPlayback
         autoPlayMinimumQuality = 0
         autoPlayLimits = com.arflix.tv.data.model.AutoplayLimits()
         playbackSessionStartTime = System.currentTimeMillis()
@@ -1325,7 +1328,7 @@ class PlayerViewModel @Inject constructor(
             // If a playable stream URL was provided, use it directly. An unresolved HubCloud
             // page deliberately falls through to normal source discovery instead of playing HTML.
             if (effectiveProvidedStreamUrl != null) {
-                val resumeData = resolveResumeData(
+                val resumeData = if (isAddonLibraryPlayback) ResumeData(0L) else resolveResumeData(
                     mediaType = mediaType,
                     mediaId = mediaId,
                     seasonNumber = seasonNumber,
@@ -1399,6 +1402,15 @@ class PlayerViewModel @Inject constructor(
                 )
                 preparedStream = resolvedProvidedStream
                 listedSelectedStream = null
+                if (isAddonLibraryPlayback) {
+                    _uiState.value = _uiState.value.copy(
+                        title = preferredSourceName.orEmpty(),
+                        sourceSearchActive = false,
+                        savedPosition = 0L,
+                        isLoadingSubtitles = false
+                    )
+                    return@launch
+                }
                 prefetchSubtitleIndex(onlyForAutoScan = true)
                 audioSyncOnStream()
                 // NOTE: these background children share the load job — an uncaught exception in
@@ -8457,6 +8469,7 @@ class PlayerViewModel @Inject constructor(
         playbackState: Int,
         closing: Boolean = false
     ): Job? {
+        if (currentIsAddonLibraryPlayback) return null
         val matchedIptvVod = isMatchedIptvVodPlayback(
             currentMediaType, currentMediaId, currentSeason, currentEpisode,
             _uiState.value.selectedStream?.addonId, currentIsLiveStreamPlayback

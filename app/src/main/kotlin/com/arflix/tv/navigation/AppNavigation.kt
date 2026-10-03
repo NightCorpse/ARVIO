@@ -156,7 +156,7 @@ sealed class Screen(val route: String) {
         }
     }
 
-    data object Player : Screen("player/{mediaType}/{mediaId}?seasonNumber={seasonNumber}&episodeNumber={episodeNumber}&tmdbSeasonNumber={tmdbSeasonNumber}&tmdbEpisodeNumber={tmdbEpisodeNumber}&kitsuId={kitsuId}&kitsuEpisodeNumber={kitsuEpisodeNumber}&imdbId={imdbId}&streamUrl={streamUrl}&preferredAddonId={preferredAddonId}&preferredSourceName={preferredSourceName}&preferredBingeGroup={preferredBingeGroup}&startPositionMs={startPositionMs}&isLiveStream={isLiveStream}&iptvSourceId={iptvSourceId}") {
+    data object Player : Screen("player/{mediaType}/{mediaId}?seasonNumber={seasonNumber}&episodeNumber={episodeNumber}&tmdbSeasonNumber={tmdbSeasonNumber}&tmdbEpisodeNumber={tmdbEpisodeNumber}&kitsuId={kitsuId}&kitsuEpisodeNumber={kitsuEpisodeNumber}&imdbId={imdbId}&streamUrl={streamUrl}&preferredAddonId={preferredAddonId}&preferredSourceName={preferredSourceName}&preferredBingeGroup={preferredBingeGroup}&startPositionMs={startPositionMs}&isLiveStream={isLiveStream}&iptvSourceId={iptvSourceId}&isAddonLibrary={isAddonLibrary}") {
         fun createRoute(
             mediaType: MediaType,
             mediaId: Int,
@@ -173,7 +173,8 @@ sealed class Screen(val route: String) {
             preferredBingeGroup: String? = null,
             startPositionMs: Long? = null,
             isLiveStream: Boolean = false,
-            iptvSourceId: String? = null
+            iptvSourceId: String? = null,
+            isAddonLibrary: Boolean = false
         ): String {
             val base = "player/${mediaType.name.lowercase()}/$mediaId"
             val params = mutableListOf<String>()
@@ -191,6 +192,7 @@ sealed class Screen(val route: String) {
             startPositionMs?.let { params.add("startPositionMs=$it") }
             if (isLiveStream) params.add("isLiveStream=true")
             iptvSourceId?.let { params.add("iptvSourceId=${android.net.Uri.encode(it)}") }
+            if (isAddonLibrary) params.add("isAddonLibrary=true")
             return if (params.isNotEmpty()) "$base?${params.joinToString("&")}" else base
         }
     }
@@ -508,6 +510,13 @@ fun AppNavigation(
                     onDispose { calendarViewModel.onHidden() }
                 }
                 WatchlistScreen(
+                    onPlayLibraryFile = { item, stream ->
+                        navController.navigate(Screen.Player.createRoute(
+                            mediaType = MediaType.MOVIE, mediaId = item.id,
+                            streamUrl = stream.url, preferredAddonId = stream.addonId,
+                            preferredSourceName = stream.source, isAddonLibrary = true
+                        ))
+                    },
                     calendarViewModel = calendarViewModel,
                     openCalendar = entry.arguments?.getBoolean("openCalendar") == true,
                     onCalendarOpenRelease = { release ->
@@ -917,6 +926,10 @@ fun AppNavigation(
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
+                },
+                navArgument("isAddonLibrary") {
+                    type = NavType.BoolType
+                    defaultValue = false
                 }
             ),
             exitTransition = { ExitTransition.None },
@@ -959,6 +972,7 @@ fun AppNavigation(
                 startPositionMs = startPositionMs,
                 isLiveStream = isLiveStream,
                 iptvSourceId = iptvSourceId,
+                isAddonLibrary = backStackEntry.arguments?.getBoolean("isAddonLibrary") ?: false,
                 onBack = { navController.popBackStack() },
                 onOpenAddonSettings = { navigateTopLevel(Screen.Settings.createRoute(initialSection = "stremio")) },
                 onPlayNext = { nextIdentity, nextPreferredAddonId, nextPreferredSourceName, nextPreferredBingeGroup ->
