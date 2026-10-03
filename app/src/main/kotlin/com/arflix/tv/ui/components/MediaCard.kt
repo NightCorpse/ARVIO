@@ -544,7 +544,8 @@ fun MediaCard(
                 val tvSeriesLabel = stringResource(R.string.component_label_tv_series)
                 val movieLabel = stringResource(R.string.movie)
                 val mediaLabel = stringResource(R.string.component_label_media)
-                val subtitle = remember(item.subtitle, item.releaseDate, item.year, item.mediaType, isMobile, tvSeriesLabel, movieLabel, mediaLabel) {
+                val subtitle = remember(item.subtitle, item.releaseDate, item.year, item.mediaType, item.addonLibraryItemId, isMobile, tvSeriesLabel, movieLabel, mediaLabel) {
+                    if (item.addonLibraryItemId != null) return@remember ""
                     val typeLabel = when (item.mediaType) {
                         MediaType.TV -> tvSeriesLabel
                         MediaType.MOVIE -> movieLabel
