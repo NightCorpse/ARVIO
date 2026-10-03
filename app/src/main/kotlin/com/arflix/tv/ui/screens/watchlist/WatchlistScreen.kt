@@ -142,6 +142,7 @@ fun WatchlistScreen(
     // A kids profile sees its lists age-filtered; any other profile gets them unchanged.
     val state = remember(rawState, kidsFilterState) { viewModel.applyKidsFilter(rawState, kidsFilterState) }
     val servers = remember(rawServers, kidsFilterState) { viewModel.applyKidsFilter(rawServers, kidsFilterState) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val logos by viewModel.logoUrls.collectAsStateWithLifecycle()
     val touch = LocalDeviceType.current.isTouchDevice()
     val haptic = LocalHapticFeedback.current
@@ -708,7 +709,10 @@ fun WatchlistScreen(
                                 focusedScale = 1.025f, titleMaxLines = 1, showTitle = true,
                                 modifier = Modifier.testTag("library-card-$index"),
                                 onFocused = { focusedPreviewKey = libraryPreviewKey(item); viewModel.saveFocusState(0, index); revealCard(index, columns) },
-                                onClick = { onNavigateToDetails(item.mediaType, item.id) },
+                                onClick = {
+                                    if (item.addonLibraryItemId == null) onNavigateToDetails(item.mediaType, item.id)
+                                    else android.widget.Toast.makeText(context, "File selection is coming in the next build", android.widget.Toast.LENGTH_SHORT).show()
+                                },
                                 onLongClick = if(state.selectedSourceId == WatchlistSourceItem.MyWatchlist.id && !serverMode) ({
                                     if (touch) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     viewModel.removeFromWatchlist(item)
