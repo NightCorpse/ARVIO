@@ -2,6 +2,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="settings_preference_save_failed">Could not save this setting. Please try again.</string>
     <string name="stream_source_cached">Cached</string>
+    <string name="stream_open_external_player">Open with external player</string>
+    <string name="stream_external_player_unavailable">No compatible player or direct HTTP/HTTPS link available.</string>
     <string name="live_sports_source_count">Sources: %1$d</string>
     <string name="live_sports_addon_sources">Broadcast listed by add-on</string>
     <string name="live_sports_addon_retry">No sources returned. Select to retry.</string>

@@ -1,5 +1,7 @@
 package com.arflix.tv.ui.components
 
+import com.arflix.tv.ui.screens.player.ExternalPlayerLauncher
+import com.arflix.tv.ui.screens.player.safePlaybackHeaders
 import com.arflix.tv.ui.focus.TvPivotScroll
 
 
@@ -306,6 +308,36 @@ fun StreamSelector(
 ) {
     val isMobile = LocalDeviceType.current.isTouchDevice()
     val showAddonStreamDetails = if (isMobile) false else rememberAddonStreamDetails()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var externalPlayerSource by remember { mutableStateOf<StreamSource?>(null) }
+    // Long-press OK on a source opens the external-player menu; a short press still plays it here.
+    var sourcePressStarted by remember { mutableStateOf(false) }
+    var sourceLongPressHandled by remember { mutableStateOf(false) }
+    val externalPlayerUnavailable = stringResource(R.string.stream_external_player_unavailable)
+    LaunchedEffect(isVisible) {
+        if (!isVisible) externalPlayerSource = null
+        sourcePressStarted = false
+        sourceLongPressHandled = false
+    }
+    externalPlayerSource?.let { stream ->
+        ExternalPlayerContextMenu(
+            title = title.ifBlank { stream.source },
+            onDismiss = { externalPlayerSource = null },
+            onOpen = {
+                externalPlayerSource = null
+                val url = stream.url?.takeIf {
+                    val scheme = android.net.Uri.parse(it).scheme
+                    scheme == "https" || scheme == "http"
+                }
+                val headers = stream.behaviorHints?.proxyHeaders?.request.orEmpty().safePlaybackHeaders()
+                val opened = url != null &&
+                    ExternalPlayerLauncher.launch(context, url, title.ifBlank { stream.source }, headers, 0L)
+                if (!opened) {
+                    android.widget.Toast.makeText(context, externalPlayerUnavailable, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        )
+    }
     val isRtlLayoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val haptic = LocalHapticFeedback.current
 
@@ -677,6 +709,25 @@ fun StreamSelector(
                     )
                     .onPreviewKeyEvent { event ->
                     val isSelect = event.key == Key.Enter || event.key == Key.DirectionCenter
+                    if (!isMobile && isSelect && focusZone == "streams") {
+                        if (event.type == KeyEventType.KeyDown) {
+                            if (event.nativeKeyEvent.repeatCount == 0) {
+                                sourcePressStarted = true
+                                sourceLongPressHandled = false
+                            } else if (sourcePressStarted && !sourceLongPressHandled) {
+                                sourceLongPressHandled = true
+                                externalPlayerSource = flatStreams.getOrNull(currentStreamFocusIndex())
+                            }
+                        } else if (event.type == KeyEventType.KeyUp) {
+                            // Ignore a stray KeyUp from the press that opened this selector.
+                            if (sourcePressStarted && !sourceLongPressHandled) {
+                                flatStreams.getOrNull(currentStreamFocusIndex())?.let(onSelect)
+                            }
+                            sourcePressStarted = false
+                            sourceLongPressHandled = false
+                        }
+                        return@onPreviewKeyEvent true
+                    }
                     if (isSelect && (event.type == KeyEventType.KeyUp || event.nativeKeyEvent.repeatCount > 0)) {
                         return@onPreviewKeyEvent true
                     }
