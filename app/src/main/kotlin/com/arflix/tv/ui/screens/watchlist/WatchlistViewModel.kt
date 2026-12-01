@@ -800,7 +800,7 @@ class WatchlistViewModel @Inject constructor(
 
     fun selectSource(sourceId: String) {
         val nativeLibrary = (_uiState.value.sources.firstOrNull { it.id == sourceId } as? WatchlistSourceItem.Catalog)
-            ?.config?.addonCatalogType == "other"
+            ?.config?.addonCatalogType.let { com.arflix.tv.data.repository.isAddonLibraryCatalogType(it) }
         if (_uiState.value.selectedSourceId == sourceId) {
             if (nativeLibrary) loadActiveSourceItems(forceRefresh = true)
             return

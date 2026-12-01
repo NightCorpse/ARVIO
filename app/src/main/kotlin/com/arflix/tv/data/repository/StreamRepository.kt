@@ -1732,6 +1732,8 @@ class StreamRepository @Inject constructor(
                     if (!ownsMeta) return@flatMap emptyList()
                     manifest.catalogs
                         .filter { catalog -> catalog.extra.orEmpty().any { it.name.equals("search", ignoreCase = true) } }
+                        // Library catalogs ("other", debrid) open in the library file picker, never as native items.
+                        .filterNot { catalog -> isAddonLibraryCatalogType(catalog.type) }
                         .map { catalog -> addon to catalog }
                 }
             if (targets.isEmpty()) return@withContext emptyList()

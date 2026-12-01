@@ -1132,11 +1132,11 @@ class MediaRepository @Inject constructor(
         }
         val effectiveLimit = limit.coerceAtMost(rankedCatalogLimit - offset)
 
-        if (catalog.sourceType == CatalogSourceType.ADDON && catalog.addonCatalogType == "other") {
+        if (catalog.sourceType == CatalogSourceType.ADDON && isAddonLibraryCatalogType(catalog.addonCatalogType)) {
             val addonId = requireNotNull(catalog.addonId)
             val response = streamRepository.getAddonCatalogPage(
                 addonId = addonId,
-                catalogType = "other",
+                catalogType = requireNotNull(catalog.addonCatalogType),
                 catalogId = requireNotNull(catalog.addonCatalogId),
                 skip = offset
             )

@@ -3245,7 +3245,7 @@ class HomeViewModel @Inject constructor(
                 }
                 val iptvFavoritesOnHome = isIptvFavoritesOnHomeEnabled()
                 val savedCatalogs = applyIptvFavoritesPlacement(rawSavedCatalogs, iptvFavoritesOnHome)
-                    .filterNot { it.addonCatalogType == "other" }
+                    .filterNot { com.arflix.tv.data.repository.isAddonLibraryCatalogType(it.addonCatalogType) }
                 currentSavedCatalogs = savedCatalogs
                 savedCatalogById.clear()
                 savedCatalogs.forEach { savedCatalogById[it.id] = it }
